@@ -1,0 +1,73 @@
+name: Publish production and preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - .github/workflows/publish-pages.yml
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Preview source changed"]
+    branches: [dev]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out production
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-source
+          persist-credentials: false
+      - name: Check out preview
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: dev-source
+          persist-credentials: false
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Assemble both versions
+        run: |
+          set -euo pipefail
+          mkdir -p _site/preview
+          cp main-source/index.html _site/index.html
+          cp dev-source/index.html _site/preview/index.html
+          touch _site/.nojekyll
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("_site/preview/index.html")
+          html = p.read_text(encoding="utf-8")
+          html = html.replace("<head>", '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+          html = html.replace("<title>", "<title>PREVIEW – ", 1)
+          p.write_text(html, encoding="utf-8")
+          PY
+          cmp main-source/index.html _site/index.html
+          test -s _site/preview/index.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy both versions
+        id: deployment
+        uses: actions/deploy-pages@v4
