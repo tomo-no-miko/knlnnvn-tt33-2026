@@ -1,0 +1,14 @@
+name: Preview source changed
+on:
+  push:
+    branches: [dev]
+    paths:
+      - index.html
+      - .github/workflows/preview-source.yml
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Preview source updated."
