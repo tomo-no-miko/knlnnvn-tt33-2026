@@ -5,10 +5,19 @@ on:
     paths:
       - index.html
       - .github/workflows/preview-source.yml
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   notify:
+    if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Preview source updated."
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate preview source
+        run: |
+          test -s index.html
+          grep -qi '<!doctype html>' index.html
+          echo "Preview source updated."
