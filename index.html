@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tra cứu Khung năng lực ngoại ngữ dùng cho Việt Nam</title>
 <style>
-:root{--ink:#1b2e3d;--muted:#627585;--line:#dbe4e8;--soft:#eff4f6;--navy:#14354a;--teal:#087b78;--pale:#e3f3ef;--bg:#f4f7f9;--sideWidth:280px;--nameWidth:205px;--dataMin:215px}
+:root{--ink:#1b2e3d;--muted:#627585;--line:#dbe4e8;--soft:#eff4f6;--navy:#14354a;--teal:#087b78;--pale:#e3f3ef;--bg:#f4f7f9;--sideWidth:240px;--nameWidth:205px;--dataMin:215px}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.5;display:flex;flex-direction:column;height:100vh;height:100dvh}
 button,input,select{font:inherit}button{cursor:pointer}button,input,select,a,summary,[tabindex]{outline-offset:2px}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #17a5a1}button:disabled{cursor:default;opacity:.4}input[type=checkbox],input[type=radio]{accent-color:var(--teal);width:16px;height:16px;margin:0;flex:none;vertical-align:middle}button,.button{border:1px solid #cedbe1;background:#fff;color:#244b58;border-radius:5px;font-weight:630;font-size:12px;padding:6px 10px;white-space:nowrap;line-height:1.4;min-height:30px}button:hover:not(:disabled){background:var(--soft)}[hidden]{display:none!important}
 .sitehead{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:white;padding:9px 14px;flex:none}.brand{min-width:0;display:flex;gap:10px;align-items:center}.book{display:grid;place-items:center;width:35px;height:35px;border:1px solid #527b8a;border-radius:6px;color:#d9ebec;font-size:21px;flex:none}.brand h1{font-size:clamp(15px,1.5vw,20px);font-weight:730;letter-spacing:-.025em;margin:0;line-height:1.2}.brand p{font-size:11px;color:#bbd5dc;margin:3px 0 0}.navstrip{display:flex;align-items:center;gap:5px;flex:none}.tab{background:transparent;border:1px solid transparent;color:#d8e7ed;font-weight:640;padding:7px 13px;font-size:13px}.tab:hover:not(:disabled){background:#ffffff12}.tab.active{background:#e5f5f1;color:#066461;border-color:#e5f5f1}.source-link{color:#d8e7ed;font-size:12px;text-decoration:none;margin-left:6px;white-space:nowrap}
@@ -23,6 +23,15 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;fo
 @media(max-width:1050px){.resultlead{gap:5px}.nav-picker{min-width:90px}.nav-picker summary{font-size:11.5px;padding:5px 8px}.export-picker summary{font-size:11.5px;padding:4px 7px}.nav-list .nav-option,.export-list button{font-size:12px}}
 @media(max-width:740px){.resultlead{flex:1 1 100%;width:100%;gap:6px}.resultlead strong{font-size:12px}.resultlead .count{white-space:nowrap;font-size:10px}.nav-picker{min-width:70px;max-width:none}.nav-picker summary{min-height:28px;font-size:11.5px}.resultbar .actions{margin-left:auto}.focus-mode .resultlead{flex:1 1 auto;width:auto}.nav-list .nav-option{font-size:12px}.export-list button{font-size:12px}}
 @media print{.nav-picker,.export-picker,.dropdown-panel{display:none!important}}
+@media screen and (min-width:741px){
+ .sidebar{container-type:inline-size}
+ @container (max-width:255px){.node-label input[data-node="g6"] + .node-title .last-words{display:block}}
+ .sidehead{padding-inline:7px}.side-actions{gap:3px}
+ .tree{padding-inline:4px}.chev,.chev-placeholder{width:18px}
+ .table-wrap{container-type:inline-size}
+ #output{--nameWidth:min(21%,205px);--dataMin:min(215px,calc((100% - var(--nameWidth)) / 4))}
+ #output th,#output td{padding-inline:clamp(5px,1cqw,11px)}
+}
 </style>
 </head>
 <body>
@@ -44,7 +53,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;fo
   <div class="sidehead"><h2>Danh mục năng lực</h2><div class="side-actions"><button class="icon-btn" id="expandTree" title="Mở rộng tất cả" aria-label="Mở rộng tất cả">⤢</button><button class="icon-btn" id="collapseTree" title="Thu gọn tất cả" aria-label="Thu gọn tất cả">⤡</button><button class="icon-btn" id="hideSidebar" title="Ẩn danh mục" aria-label="Ẩn danh mục">‹</button></div></div>
   <div class="tree" id="tree"></div>
  </aside>
- <div class="resizer" id="resizer" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Điều chỉnh độ rộng danh mục" aria-valuemin="180" aria-valuemax="440" aria-valuenow="280"></div>
+ <div class="resizer" id="resizer" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Điều chỉnh độ rộng danh mục" aria-valuemin="180" aria-valuemax="440" aria-valuenow="240"></div>
  <main class="main">
   <div class="resultbar">
    <div class="resultlead"><button class="icon-btn" id="toggleSidebar" aria-expanded="true" aria-label="Ẩn hoặc hiện danh mục" title="Ẩn hoặc hiện danh mục">☷</button><strong id="resultTitle">Bảng đặc tả</strong><span id="count" class="count" aria-live="polite"></span><details class="nav-picker" id="navPicker"><summary id="navSummary" aria-label="Chuyển nhanh nhóm năng lực hoặc năng lực thành phần"><span id="navLabel" class="nav-label">Toàn bộ năng lực đã chọn</span><span class="drop-chevron" aria-hidden="true">⌄</span></summary><div class="dropdown-panel nav-list" id="navList" aria-label="Danh sách năng lực đã chọn"></div></details></div>
@@ -107,7 +116,7 @@ function nodeHtml(n){
  const st=nodeState(n),isRoot=n.type==='root',leaf=n.type==='leaf',open=isRoot||state.expanded.has(n.key),hasChildren=n.children.length>0;
  let h='<div class="tree-row '+(isRoot?'root':leaf?'leaf':n.type==='group'?'is-group':'is-sub')+(st.partial?' partial':st.checked?' checked':'')+'">'+
  (isRoot||!hasChildren?'<span class="chev-placeholder"></span>':'<button class="chev" data-toggle="'+esc(n.key)+'" aria-expanded="'+open+'" aria-label="'+(open?'Thu gọn ':'Mở rộng ')+esc(n.label)+'">'+(open?'▾':'▸')+'</button>')+
- '<label class="node-label"><input type="checkbox" data-node="'+esc(n.key)+'" '+(st.checked?'checked':'')+'><span class="node-title">'+(leaf?'<span class="code">'+esc(n.item.code)+'</span>':'')+esc(n.label)+'</span></label>'+
+ '<label class="node-label"><input type="checkbox" data-node="'+esc(n.key)+'" '+(st.checked?'checked':'')+'><span class="node-title">'+(leaf?'<span class="code">'+esc(n.item.code)+'</span>':'')+(n.key==='g6'?esc(n.label).replace('giao tiếp','<span class="last-words">giao tiếp</span>'):esc(n.label))+'</span></label>'+
  (leaf?'':'<span class="child-count" title="Số năng lực được chọn">'+st.count+'/'+n.ids.length+'</span>')+'</div>';
  return h+(open&&hasChildren?(isRoot?n.children.map(nodeHtml).join(''):'<div class="tree-children">'+n.children.map(nodeHtml).join('')+'</div>'):'');
 }
