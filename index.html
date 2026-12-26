@@ -85,7 +85,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;fo
 const DATA=JSON.parse(document.getElementById('data').textContent);
 const GROUPS=['','Kỹ năng nghe hiểu','Kỹ năng đọc hiểu','Kỹ năng nói','Kỹ năng viết','Kỹ năng trung gian','Năng lực ngôn ngữ giao tiếp','Các năng lực khác'];
 const LABELS=['Tiền Bậc 1','Bậc 1','Bậc 2','Bậc 3','Bậc 4','Bậc 5','Bậc 6'],CEFR=['Pre A1','A1','A2','B1','B2','C1','C2'];
-const ALL=[0,1,2,3,4,5,6],SIX=[1,2,3,4,5,6];
+const ALL=[0,1,2,3,4,5,6],SIX=[1,2,3,4,5,6],DEFAULT_LEVELS=[3,4,5,6];
 const $=id=>document.getElementById(id);
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -94,7 +94,7 @@ const nodes=new Map([['root',root]]);
 function addNode(parent,key,label,type,item){if(nodes.has(key))return nodes.get(key);const n={key,label,type,item,children:[],ids:[]};nodes.set(key,n);parent.children.push(n);return n;}
 for(let i of DATA){let parent=addNode(root,'g'+i.group,i.group+'. '+GROUPS[i.group],'group');for(const sub of i.path){let key=parent.key+'/p:'+sub;parent=addNode(parent,key,sub,'sub');}addNode(parent,'i:'+i.id,i.title,'leaf',i);}
 function descendantIDs(n){n.ids=n.type==='leaf'?[n.item.id]:n.children.flatMap(descendantIDs);return n.ids}descendantIDs(root);
-const state={mode:'lookup',levels:new Set(SIX),ids:new Set(root.ids),expanded:new Set(),query:'',page:1,size:999,navKey:'root',hideNone:false,showRef:true,showCefr:false,sideVisible:innerWidth>740,focus:false};
+const state={mode:'lookup',levels:new Set(DEFAULT_LEVELS),ids:new Set(root.ids),expanded:new Set(),query:'',page:1,size:999,navKey:'root',hideNone:false,showRef:true,showCefr:false,sideVisible:innerWidth>740,focus:false};
 let last={items:[],levels:[],rows:[]};
 function levelList(){return ALL.filter(l=>state.levels.has(l))}
 function levelName(l){return LABELS[l]+(state.showCefr?' ('+CEFR[l]+')':'')}
@@ -206,7 +206,7 @@ function renderResults(scroll=false){
 function setSidebar(v){$('navPicker').open=false;$('exportPicker').open=false;state.sideVisible=v;$('workspace').classList.toggle('sidebar-hidden',!v);$('toggleSidebar').setAttribute('aria-expanded',String(v));$('toggleSidebar').title=v?'Ẩn danh mục':'Hiện danh mục'}
 function setFocus(v){$('navPicker').open=false;$('exportPicker').open=false;state.focus=v;document.body.classList.toggle('focus-mode',v);$('focusBtn').textContent=v?'⛶ Thoát toàn màn hình':'⛶ Toàn màn hình';$('focusBtn').title=v?'Thoát chế độ toàn màn hình (Esc)':'Mở rộng bảng, ẩn danh mục và thanh công cụ';if(v)$('settings').open=false}
 function changeMode(mode){if(!['lookup','search'].includes(mode))return;$('navPicker').open=false;$('exportPicker').open=false;state.mode=mode;state.page=1;renderToolbar();renderResults(true);if(mode==='search')$('query').focus()}
-function reset(){state.levels=new Set(SIX);state.ids=new Set(root.ids);state.expanded=new Set();state.query='';state.page=1;state.size=999;state.navKey='root';state.hideNone=false;state.showRef=true;state.showCefr=false;$('settings').open=false;renderToolbar();renderTree();renderResults(true)}
+function reset(){state.levels=new Set(DEFAULT_LEVELS);state.ids=new Set(root.ids);state.expanded=new Set();state.query='';state.page=1;state.size=999;state.navKey='root';state.hideNone=false;state.showRef=true;state.showCefr=false;$('settings').open=false;renderToolbar();renderTree();renderResults(true)}
 document.querySelector('.navstrip').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)changeMode(b.dataset.mode)});
 $('levels').addEventListener('click',e=>{const b=e.target.closest('[data-level]');if(b)toggleLevel(Number(b.dataset.level))});
 $('presets').addEventListener('change',e=>{if(e.target.name==='preset')setPreset(e.target.value)});
